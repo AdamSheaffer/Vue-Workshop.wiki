@@ -32,7 +32,7 @@ Vue at its core is also just a library for reactive rendering, however there is 
 Throughout the course, I'll be live coding 4 applications of varying sizes. During the sessions, I'll be following closely with the steps detailed in the chapter so that you can refer back to it later. After each lesson, you may choose to either 
 
   1. Re-create the steps from the lesson to rebuild the same application that was done in class 
-  2. Select a project from the [Project Vault](./project-vault/README.md) 
+  2. Select a project from the [[Project Vault|Project Vault]]
   3. Use the techniques learned in class to build a project of your own choosing
 
 You're welcome to work on projects by yourself or in a group. If you're working on a project from the Vault, each one comes with a list of requirements and link to an example application for you to reference. Since the class is part-time and face to face time with the instructor is limited, there is also an optional section for most Vault projects that I've called `Code By Numbers`. This a high level step-by-step guide for completing the project that comes just shy of actually giving you the code. And if you find yourself completely stumped, I've also included a link to the code of the example applications for you to reference.
