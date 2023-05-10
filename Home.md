@@ -21,6 +21,7 @@ Vue at its core is also just a library for reactive rendering, however there is 
 ## Goals for this course
 
 - Understand the parts of a Vue Single File Component and building a component tree
+- Leverage the composition API in Vue 3
 - Learn how and why components can communicate with each other
 - Learn different techniques of managing state in a Vue application
 - Learn techniques for reusability in the Vue ecosystem
