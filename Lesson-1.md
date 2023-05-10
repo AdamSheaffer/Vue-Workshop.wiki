@@ -204,3 +204,19 @@ const increaseExcitement = () => {
   }
 }
 ```
+
+## Final Notes
+
+In the class intro I made this claim
+
+> "The Vue community also largely agrees on how Vue apps should be built"
+
+I wrote this for the first iteration of this class back in 2020 and, for better or worse, in the last few years this has become slightly less true. Since that time, we've seen a major version release of Vue 3. With this new version, we now have two "flavors" of managing our `script` section in our components. What we've seen in this lesson (and what we'll continue to use) is referred to as the _**Composition API**_ using script _**setup**_. The older alternative to the Composition API--which we will not be covering--is called the _**Options API**_. The Options API is still supported by the Vue team and they currently have no plans to deprecate it, but I've chosen the Composition API for this class because the Vue team and the community have decided this is a the future for Vue development. 
+
+If you're asking for help from another Vue developer or an AI chatbot, it will be important to include the context that your components are using the Composition API with script setup.
+
+**NOTE:** You'll notice in the Vue docs that in the navbar there is a toggle to show how the feature you're viewing works with the Options API or the Composition API
+
+## Practice
+
+TODO
