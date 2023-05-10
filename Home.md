@@ -1,6 +1,6 @@
 ![Vue Logo](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/vue-green-background.png)
 
-# Hello Vue
+# 👋 Hello Vue
 
 Welcome to the Vue.js workshop! In this course we're going to explore all the building blocks of Vue.js--a progressive front end framework with the ability to scale between a lightweight library and full featured framework depending on your application's needs.
 
