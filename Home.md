@@ -43,7 +43,7 @@ Every project you build will be deployed to Firebase so you can show off all you
 
 ## Installations
 
-Please follow the installation steps outlined [here](./chapters/Installs.md)
+Please follow the installation steps outlined [[here|Installs]]
 
 ## Table of Contents
 
