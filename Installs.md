@@ -63,5 +63,8 @@ npm install -g firebase-tools
 
 After the npm package finishes installing you can log in through the CLI by running the following command in your terminal
 
+```
 firebase login
+```
+
 This should open a browser window for you to log in. Once you do, you're all set.
