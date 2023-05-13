@@ -69,7 +69,7 @@ The nature of "state" is that it can change over time. Just like state in React,
 1. Create a simple function that changes `greeting` to something else
 1. Add a button to the template and call the function when it's clicked
 
-#### Add the function
+### Adding the function
 Add this function to the script section
 
 ```vue
@@ -97,7 +97,7 @@ When we access the value of variables that we create with the `ref` function, we
 
 But wait... you might be thinking "why didn't we use `greeting.value` inside our template's `<h1>` tag?". Well, you actually _don't_ need to. Vue does this "unwrapping" for you automatically in the template. So the takeaway is this: use `.value` on ref variables inside your `script` but don't use it inside the `template`. I'll admit it takes some getting used to, but it is one of the very few "gotchas" in Vue
 
-#### Bind function to a button click
+### Binding the function to a button click
 
 Now that we've got a function that'll update `greeting`, let's call it when a user clicks a button. Add a button to the template
 
