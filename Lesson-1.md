@@ -219,4 +219,56 @@ If you're asking for help from another Vue developer or an AI chatbot, it will b
 
 ## Practice
 
-TODO
+Use the [play.vuejs.org](https://play.vuejs.org) site to practice writing a simple Single File Component. Try out one of the following exercises
+
+<details>
+  <summary>Framework Picker (Easier)</summary>
+
+  ### Framework Picker Instructions
+  _This exercise has you building a simple component that prompts the user to click the name of their favorite JavaScript framework_
+
+  Give the user 3 buttons to click with the text `Angular`, `Vue`, and `React`. 
+
+  When they click a button, a short dynamic message should appear along with the logo of the selected framework
+
+![](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/Framework_Picker.gif)
+</details>
+
+<details>
+  <summary>Weather Forecast (Harder)</summary>
+
+### Weather Forecast Instructions
+
+_This exercise has you building a simple component that shows the current weather of the location they click on_
+
+Give the user 4 buttons to click 
+
+- Los Angeles 
+- Nashville 
+- New York 
+- Current Location 
+
+  Build a component that fetches the current weather from the [Open Meteo](https://open-meteo.com/en/docs) API.
+
+When the user clicks a button, the component will fetch the current weather from the [Open Meteo](https://open-meteo.com/en/docs) API for that location and display it on the screen. 
+
+The URL you'll request will look something like this
+
+```
+https://api.open-meteo.com/v1/forecast?latitude=36.16&longitude=-86.78&current_weather=true&temperature_unit=fahrenheit
+```
+
+Here are the coordinates of each of those cities
+
+| City        | Latitude | Longitude |
+|-------------|----------|-----------|
+| Los Angeles | 34.05    | -118.24   |
+| Nashville   | 36.16    | -86.78    |
+| New York    | 40.71    | -74       |
+
+#### Hints
+
+1. For getting the user's current location, use the [getCurrentPosition](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition) function
+2. The response object you'll get from the Open Meteo API will include a `weathercode` property. At the very bottom of the [documentation site](https://open-meteo.com/en/docs) you'll see how to use that code to find the actual human-readable description of the current weather
+
+</details>
