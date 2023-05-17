@@ -1,7 +1,5 @@
 ![Vue Logo](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/banner.jpg)
 
-[![](https://img.shields.io/badge/component-ref-green?logo=vue.js)](https://vuejs.org/guide/essentials/reactivity-fundamentals.html#reactive-variables-with-ref)
-[![](https://img.shields.io/badge/component-text_interpolation-green?logo=vue.js)](https://vuejs.org/guide/essentials/template-syntax.html#text-interpolation)
 [![](https://img.shields.io/badge/component-v--for-green?logo=vue.js)](https://vuejs.org/guide/essentials/list.html)
 [![](https://img.shields.io/badge/component-props-green?logo=vue.js)](https://vuejs.org/guide/components/props.html#props)
 [![](https://img.shields.io/badge/component-class_binding-green?logo=vue.js)](https://vuejs.org/guide/essentials/class-and-style.html#class-and-style-bindings)
