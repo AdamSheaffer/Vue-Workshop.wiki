@@ -315,3 +315,235 @@ It seems like our Bulma panel is using flexbox with a direction of row, so let's
 </div>
 ``` 
 
+Now instead of rendering just a `div` element with the contact's first name, let's render a `ContactListItem` component for each contact. We'll need to set this component up to accept a single contact object as a prop and then have the `ContactList` pass it in. Update the components to the following. If everything works correctly you should see no difference on the screen.
+
+> ContactListItem.vue
+
+```vue
+<script setup>
+const props = defineProps(['contact'])
+</script>
+
+<template>
+  <div>
+    {{ props.contact.firstName }}
+  </div>
+</template>
+
+<style scoped></style>
+```
+
+> ContactList.vue
+
+```vue
+<script setup>
+import ContactListItem from './ContactListItem.vue'
+
+const props = defineProps(['contacts'])
+</script>
+
+<template>
+  <div class="panel is-success">
+    <div class="panel-heading">Contacts</div>
+    <div class="panel-block is-flex is-flex-direction-column is-align-items-stretch">
+      <div v-for="contact in props.contacts" :key="contact.id">
+        <ContactListItem :contact="contact" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped></style>
+```
+
+We can now once again inspect the component tree in the Vue Devtools and see that our `App` component has two children--`ContactForm` and `ContactList`, and that `ContactList` now has 8 children--one for each of the contacts.
+
+## Using `computed` to create the contact initials
+
+In our sample application we have the contact's initials inside a circle avatar on the left. Since we can use full Javascript expressions in our Vue templates, one way we could do this is by putting this long expression inside our text interpolation
+
+```vue
+<div>
+  {{ `${props.contact.firstName[0]} ${props.contact.lastName[0]}` }}
+</div>
+```
+
+Personally I think this is a bit ugly as a single line, and when we have this much Javascript code I'd prefer to put this sort of logic inside the `script` section of our component. After all, the nice thing about Vue Single File Components is that we have separation of concerns--I want to put my logic in the `script` section and just keep my template as mostly markup.
+
+Values like the contact's initials can be thought of as **computed** values--meaning that they can be computed from pieces of state like our contact. They themselves are not really state variables, and instead they are values that can be _derived_ from state variables. Another example would be the contact's full name. Vue gives us a function called `computed` to define these sort of variables. 
+
+> ContactListItem.vue
+
+```vue
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps(['contact'])
+
+const initials = computed(() => {
+  const firstInitial = props.contact.firstName[0]
+  const lastInitial = props.contact.lastName[0]
+  return firstInitial + lastInitial
+})
+
+const fullName = computed(() => {
+  return `${props.contact.firstName} ${props.contact.lastName}`
+})
+</script>
+
+<template>
+  <div class="is-flex is-align-items-center">
+    <div>{{ initials }}</div>
+    <div>{{ fullName }}</div>
+  </div>
+</template>
+
+<style scoped></style>
+```
+
+Our `initials` and `fullName` variables are computed values. They are also reactive variables, meaning that if the value of `contact` ever changed, they would also be updated.
+
+Let's take a minute and finish the template for the `ContactListItem` component and add some Bulma styling to it. **NOTE**: We'll add the REMOVE button here but we're not going to add any click handler to it just yet
+
+> ContactListItem.vue
+
+```vue
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps(['contact'])
+
+const initials = computed(() => {
+  const firstInitial = props.contact.firstName[0]
+  const lastInitial = props.contact.lastName[0]
+  return firstInitial + lastInitial
+})
+
+const fullName = computed(() => {
+  return `${props.contact.firstName} ${props.contact.lastName}`
+})
+</script>
+
+<template>
+  <div class="is-flex is-align-items-center py-1">
+    <div class="has-background-info has-text-light mr-3 initials">
+      <div class="has-text-weight-bold">{{ initials }}</div>
+    </div>
+    <div class="is-flex-grow-1">
+      <p class="is-size-5">
+        {{ fullName }}
+      </p>
+      <div class="is-size-7 has-text-grey">
+        <span class="has-text-weight-semibold">Email:</span> {{ props.contact.email }}
+      </div>
+      <div class="is-size-7 has-text-grey">
+        <span class="has-text-weight-semibold">Phone:</span> {{ props.contact.phoneNumber }}
+      </div>
+    </div>
+    <button class="button is-danger is-light is-small">Remove</button>
+  </div>
+</template>
+
+<style scoped>
+.initials {
+  border-radius: 50%;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</style>
+```
+
+## Building forms with `v-model`
+
+When building forms, we need to learn how to bind the values of our input elements to object properties in our Javascript code. Inside our `ContactForm` we can create a form object as a ref and default all the values to empty strings
+
+> ContactForm.vue
+
+```vue
+<script setup>
+import { ref } from 'vue';
+
+const form = ref({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phoneNumber: ''
+})
+</script>
+```
+
+Next we'll want to add 4 `input` elements to our template and bind the input values to the object's properties. To do this in Vue we can use the `v-model` directive on the input elements and pass which property we want to bind
+
+```vue
+<input v-model="form.firstName" />
+```
+
+In our template let's create another panel with Bulma classes and stub out a form with 4 inputs that bind to each of the object's properties using `v-model`
+
+> ContactForm.vue
+
+```vue
+<template>
+  <div class="panel is-success">
+    <div class="panel-heading">Add Contact</div>
+    <div class="panel-block">
+      <form>
+        <input v-model="form.firstName" type="text" />
+        <input v-model="form.lastName" type="text" />
+        <input v-model="form.email" type="text" />
+        <input v-model="form.phoneNumber" type="text" />
+      </form>
+    </div>
+  </div>
+</template>
+```
+
+If you open up the Vue devtools and inspect the `ContactForm` component you should now be able to see that the property values of our `form` object change as we type in the text boxes. This means that we are successfully binding the form to the inputs.
+
+Before we get to submitting the form let's give it a little Bulma love to make it look a bit nicer
+
+> ContactForm.vue
+
+```vue
+<template>
+  <div class="panel is-success">
+    <div class="panel-heading">Add Contact</div>
+    <div class="panel-block">
+      <form class="is-flex is-flex-direction-column is-flex-grow-1 mt-3">
+        <div class="field">
+          <label class="label">First Name</label>
+          <div class="control">
+            <input v-model="form.firstName" type="text" class="input" placeholder="First Name" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Last Name</label>
+          <div class="control">
+            <input v-model="form.lastName" type="text" class="input" placeholder="Last Name" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Email</label>
+          <div class="control">
+            <input v-model="form.email" type="text" class="input" placeholder="Email" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Phone Number</label>
+          <div class="control">
+            <input
+              v-model="form.phoneNumber"
+              type="text"
+              class="input"
+              placeholder="Phone Number"
+            />
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>
+```
