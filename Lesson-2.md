@@ -547,3 +547,97 @@ Before we get to submitting the form let's give it a little Bulma love to make i
   </div>
 </template>
 ```
+
+## Emitting events
+
+Let's submit our contact form. We know that we'll need a submit button and an event handler so let's add the button to the template and stub out an empty function in the script.
+
+> ContactForm.vue
+
+```vue
+<script setup>
+// ...code omitted...
+
+const handleSubmit = () => {}
+</script>
+```
+
+```vue
+<form @submit.prevent="handleSubmit" class="is-flex is-flex-direction-column is-flex-grow-1 mt-3">
+
+  <!-- ...code omitted... -->
+
+  <button type="submit" class="button is-link is-info">Add Contact</button>
+</form>
+```
+
+There's a couple things to note here. The first is that we're not binding to the button's `click` event. Instead we're binding to the form's `submit` event. This is generally better UX since this allows users to either click the button or press the `Enter` key. The second thing to notice is that the `submit` event we're binding to has what's called a **modifier** on it of `.prevent`. If we didn't add this modifier and just used `@submit="handleSubmit"` we'd have to add a line to the `handleSubmit` function that called a `preventDefault()`. Vue recognizes this is a common pattern and has given us a nice concise alternative.
+
+So now we have the problem where we want to add our new contact to the list of contacts, but the `contacts` array lives in the parent component. The `ContactForm` needs a way to notify the `App` component that the form has been submitted.
+
+We can do this by **emitting** an event from our component.  We define these events similar to the way we define props. Vue has a special `defineEmits` function (which you also don't have to import). Update the script section of our `ContactForm` to the following
+
+> ContactForm.vue
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const emit = defineEmits(['submit'])
+
+const form = ref({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phoneNumber: ''
+})
+
+const handleSubmit = () => {
+  emit('submit', form.value)
+}
+</script>
+```
+
+At the top of our script we're declaring that this component has a custom event named "submit". And in our `handleSubmit` function we are emitting that event and passing along the form object. 
+
+Now that we've done this, the parent component can now listen for this event. Update the `App.vue` component to listen for the `ContactForm`'s custom `submit` event. The following code defines a new `addContact` function which will be called whenever that event fires
+
+> App.vue
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import ContactForm from './components/ContactForm.vue'
+import ContactList from './components/ContactList.vue'
+import sampleData from './sampleData'
+
+const contacts = ref(sampleData)
+
+const addContact = (contact) => {
+  contacts.value = [...contacts.value, contact]
+}
+</script>
+
+<template>
+  <div>
+    <h1 class="is-size-1 has-text-centered has-text-info">Vue Phonebook</h1>
+    <div class="container px-4">
+      <div class="columns">
+        <div class="column">
+          <ContactForm @submit="addContact" />
+        </div>
+        <div class="column">
+          <ContactList :contacts="contacts" />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped></style>
+```
+
+Submitting the form should now add the new contact to the list!
+
+You've now seen both the ways data can flow through our component tree. Components can pass data down to their children via `props` and child components can send data back up to their parent via `emits`. Once you're comfortable with this pattern, creating rich applications in Vue will be a breeze.
+
