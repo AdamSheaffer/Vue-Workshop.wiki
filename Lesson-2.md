@@ -84,56 +84,48 @@ We'll want some data that we can immediately render, so let's create a file with
 ```js
 export default [
   {
-    id: 1,
     firstName: 'Verene',
     lastName: 'Corneck',
     email: 'vcorneck0@vk.com',
     phoneNumber: '(659)-764-0595'
   },
   {
-    id: 2,
     firstName: 'Fraser',
     lastName: 'Rudeforth',
     email: 'frudeforth1@reverbnation.com',
     phoneNumber: '(722)-875-7721'
   },
   {
-    id: 3,
     firstName: 'Uriah',
     lastName: 'Meriguet',
     email: 'umeriguet2@google.nl',
     phoneNumber: '(472)-123-1005'
   },
   {
-    id: 4,
     firstName: 'Giustino',
     lastName: 'Lent',
     email: 'glent3@theatlantic.com',
     phoneNumber: '(433)-838-7545'
   },
   {
-    id: 5,
     firstName: 'Tammie',
     lastName: 'Boon',
     email: 'tboon4@mac.com',
     phoneNumber: '(860)-425-7729'
   },
   {
-    id: 6,
     firstName: 'Luis',
     lastName: 'Solloway',
     email: 'lsolloway5@sfgate.com',
     phoneNumber: '(490)-769-3162'
   },
   {
-    id: 7,
     firstName: 'Drud',
     lastName: 'Raunds',
     email: 'draunds6@smugmug.com',
     phoneNumber: '(435)-930-6795'
   },
   {
-    id: 8,
     firstName: 'Grete',
     lastName: 'Bretelle',
     email: 'gbretelle7@hud.gov',
@@ -293,7 +285,7 @@ const props = defineProps(['contacts'])
   <div class="panel is-success">
     <div class="panel-heading">Contacts</div>
     <div class="panel-block">
-      <div v-for="contact in props.contacts" :key="contact.id">
+      <div v-for="contact in props.contacts" :key="contact.phoneNumber">
         {{ contact.firstName }}
       </div>
     </div>
@@ -303,13 +295,13 @@ const props = defineProps(['contacts'])
 <style scoped></style>
 ```
 
-Notice that, just like React, we need to specify a `key` attribute when we are rendering things iteratively. This is so Vue can efficiently keep track of items that might get added or removed from the list.
+Notice that, just like React, we need to specify a `key` attribute when we are rendering things iteratively. This is so Vue can efficiently keep track of items that might get added or removed from the list. If our contact objects had IDs, that'd be a better choice to use as the key, but for now we'll just assume that each contact in our phonebook will have a unique phone number
 
 It seems like our Bulma panel is using flexbox with a direction of row, so let's add some classes to make sure it's flexed in a column and align the items to stretch the whole width of the panel
 
 ```vue
 <div class="panel-block is-flex is-flex-direction-column is-align-items-stretch">
-  <div v-for="contact in props.contacts" :key="contact.id">
+  <div v-for="contact in props.contacts" :key="contact.phoneNumber">
     {{ contact.firstName }}
   </div>
 </div>
@@ -346,7 +338,7 @@ const props = defineProps(['contacts'])
   <div class="panel is-success">
     <div class="panel-heading">Contacts</div>
     <div class="panel-block is-flex is-flex-direction-column is-align-items-stretch">
-      <div v-for="contact in props.contacts" :key="contact.id">
+      <div v-for="contact in props.contacts" :key="contact.phoneNumber">
         <ContactListItem :contact="contact" />
       </div>
     </div>
@@ -640,4 +632,133 @@ const addContact = (contact) => {
 Submitting the form should now add the new contact to the list! With your new knowledge of emits, see if you can make the `Remove` button on the `ContactListItem` work.
 
 You've now seen both the ways data can flow through our component tree. Components can pass data down to their children via `props` and child components can send data back up to their parent via `emits`. Once you're comfortable with this pattern, creating rich applications in Vue will be a breeze.
+
+## Using class binding to show input validations
+
+We can improve our form a little bit by adding some small validations. In the future if you find yourself needing more robust form validation, there are a number of excellent packages out there to help such as [VeeValidate](https://vee-validate.logaretm.com/v3/), [Vuelidate](https://vuelidate-next.netlify.app/), and [FormKit](https://formkit.com/); but for now let's just add a couple small rules to our form. Let's make the first name and the phone number of the form required. We'll want to 1) disabled the submit button until the form is valid and 2) provide some visual feedback by making the input boxes red if they're empty.
+
+Disabling the input button is simple enough. We can create a computed variable called `formIsValid` and use it to bind to the button's `disabled` attribute.
+
+> ContactForm.vue
+
+```javascript
+const formIsValid = computed(() => {
+  return Boolean(form.value.firstName && form.value.phoneNumber)
+})
+```
+
+```vue
+<button
+  :disabled="!formIsValid"
+  type="submit"
+  class="button is-link is-info is-align-self-flex-start mt-3"
+>
+  Add Contact
+</button>
+```
+
+As for styling the input boxes, Bulma will add a red border to our text field if we add a `is-danger` class to it. We can see this if we hardcode it in
+
+```vue
+<input
+  v-model="form.firstName"
+  type="text"
+  class="input is-danger"
+  placeholder="First Name"
+/>
+```
+
+But we only want that class present if the input is empty. Vue lets us conditionally add css classes based on a true/false value. The syntax for it looks like this
+
+```vue
+<input
+  v-model="form.firstName"
+  type="text"
+  class="input"
+  :class="{ 'is-danger': !form.firstName }"
+  placeholder="First Name"
+/>
+```
+
+Notice we're binding an object literal to the `class` attribute where the property name is the class that will be added or removed based on the whether or not the value is true. What we're saying here is that if the expression `!form.firstName` is true, then add the `is-danger` class to the input. 
+
+You might also want to use `v-if` to conditionally show some help text underneath the input to let the user know why it's in an invalid state
+
+```vue
+<input
+  v-model="form.firstName"
+  type="text"
+  class="input"
+  :class="{ 'is-danger': !form.firstName }"
+  placeholder="First Name"
+/>
+<p v-if="!form.firstName" class="help is-danger">First Name is required</p>
+```
+
+Now add the same logic to the phone number field.
+
+## Final touches
+
+There are a couple things we might want to touch up before we call this app complete. For one, we should probably clear the contact form once the user submits it; and two, we should add some kind of data persistence to the app so that when we refresh the page it doesn't reset all our contacts. 
+
+To clear the form, simply reset all the properties on the form object inside the `handleSubmit` function
+
+> ContactForm.vue
+
+```vue
+const handleSubmit = () => {
+  emit('submit', form.value)
+  form.value = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phoneNumber: ''
+  }
+}
+```
+
+Now try submitting the form and confirming that the inputs get reset.
+
+As for persisting the changes we make to our contact list, it's out of scope for now to set up an entire database or backend to store all our data. Instead let's just keep our contacts array in local storage.
+
+Inside `App.vue` whenever we add a new contact or delete a contact, let's update local storage with the new list
+
+> **NOTE**: Your handler for deleting a contact might look different than mine depending on how you implemented it
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import ContactForm from './components/ContactForm.vue'
+import ContactList from './components/ContactList.vue'
+import sampleData from './sampleData'
+
+const contacts = ref(sampleData)
+
+const setContactsInLocalStorage = () => {
+  localStorage.setItem('contacts', JSON.stringify(contacts.value))
+}
+
+const addContact = (contact) => {
+  contacts.value = [...contacts.value, contact]
+  setContactsInLocalStorage()
+}
+
+const deleteContact = (contact) => {
+  contacts.value = contacts.value.filter((c) => c.id !== contact.id)
+  setContactsInLocalStorage()
+}
+</script>
+```
+
+> **NOTE**: While it's not part of the learning objectives, Vue has a feature called [watch](https://vuejs.org/guide/essentials/watchers.html#basic-example) that would also be a good option for handling this
+
+If you inspect your local storage values in your devtools (by checking the Applications tab in Chrome or the Storage tab in Firefox) you should see the values get added/updated as you add and remove contacts. But if we were to refresh the browser now, it's still not showing our previously added contacts. That's because we need to load them in initially. Instead of initializing our `contacts` array to our sample data, we can initialize it to what we have in local storage. Change your `contacts` variable to look like this
+
+> App.vue
+
+```vue
+const contacts = ref(JSON.parse(localStorage.getItem('contacts')))
+```
+
+Now everything should be working correctly and any changes you make to your contact list should survive a page refresh
 
