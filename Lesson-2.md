@@ -630,9 +630,14 @@ const addContact = (contact) => {
 <style scoped></style>
 ```
 
-Submitting the form should now add the new contact to the list! With your new knowledge of emits, see if you can make the `Remove` button on the `ContactListItem` work.
+Submitting the form should now add the new contact to the list!
 
 You've now seen both the ways data can flow through our component tree. Components can pass data down to their children via `props` and child components can send data back up to their parent via `emits`. Once you're comfortable with this pattern, creating rich applications in Vue will be a breeze.
+
+With your new Vue knowledge see if you can make the following functionality work:
+
+- Using `emit`, make the "Remove" button delete that contact from the list (Hint: You'll need to emit 2 levels up)
+- Using `v-model` and `computed`, add a search input to the ContactList that will filter the list of contacts
 
 ## Using class binding to show input validations
 
