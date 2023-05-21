@@ -705,7 +705,13 @@ Now add the same logic to the phone number field.
 
 ## Final touches
 
-There are a couple things we might want to touch up before we call this app complete. For one, we should probably clear the contact form once the user submits it; and two, we should add some kind of data persistence to the app so that when we refresh the page it doesn't reset all our contacts. 
+> At this point we've covered all the learning objectives for this lesson and you're welcome to explore the project vault for more exercises. This section is optional
+
+There are a couple things we might want to touch up before we call this app complete. For the final touches we can
+
+1. Clear the contact form once the user submits it 
+2. Add some kind of data persistence to the app so that when we refresh the page it doesn't reset all our contacts
+3. Add a input mask on the phone number input to make users conform to a specific phone number pattern 
 
 To clear the form, simply reset all the properties on the form object inside the `handleSubmit` function
 
@@ -767,4 +773,38 @@ const contacts = ref(JSON.parse(localStorage.getItem('contacts')))
 ```
 
 Now everything should be working correctly and any changes you make to your contact list should survive a page refresh
+
+Our last step is to add an input mask to the phone number field. Input masks are handy when you want your user inputs to conform to a certain pattern. It's hard to create a pattern that works with every phone number in the world, so we're going to make it easy on ourselves and just say that the numbers should be in the following format
+
+```
+(###)-###-####
+```
+
+To implement this we're going to bring in an npm package called [Maska](https://beholdr.github.io/maska/#/) that will make this easy. Start by installing the package
+
+```
+npm i maska
+```
+
+Now at the top of the `ContactForm` component add the following `import` statement
+
+```js
+import { vMaska } from 'maska'
+```
+
+Now it's as easy as adding `v-maska` and `data-maska` attributes on the phone number input element
+
+```vue
+<input
+  v-model="form.phoneNumber"
+  v-maska
+  data-maska="(###)-###-####"
+  type="text"
+  class="input"
+  :class="{ 'is-danger': !form.phoneNumber }"
+  placeholder="Phone Number"
+/>
+```
+
+Try typing in the phone number input field now and you should see how the text transforms as you type
 
