@@ -1,6 +1,7 @@
 ![Vue Logo](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/banner.jpg)
 
 [![](https://img.shields.io/badge/component-v--for-green?logo=vue.js)](https://vuejs.org/guide/essentials/list.html)
+[![](https://img.shields.io/badge/component-v--model-green?logo=vue.js)](https://vuejs.org/guide/components/v-model.html)
 [![](https://img.shields.io/badge/component-props-green?logo=vue.js)](https://vuejs.org/guide/components/props.html#props)
 [![](https://img.shields.io/badge/component-class_binding-green?logo=vue.js)](https://vuejs.org/guide/essentials/class-and-style.html#class-and-style-bindings)
 [![](https://img.shields.io/badge/component-emit_custom_events-green?logo=vue.js)](https://vuejs.org/api/sfc-script-setup.html#defineprops-defineemits)
