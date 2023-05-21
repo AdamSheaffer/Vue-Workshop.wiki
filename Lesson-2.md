@@ -20,7 +20,7 @@ In this lesson we're going to use multiple components to make a simple Phonebook
 > - Pass data to child components using `props`
 > - emit custom events to parent components
 > - Use class binding to conditionally add CSS to an HTML element
-> - Define computed properties on a component
+> - Define computed variables on a component
 
 ## Creating a new Vue app
 
