@@ -55,7 +55,17 @@ We'll once again want to remove the boiler plate code. Do the following to get o
 
 ## External tools
 
-We're going to use some 3rd part tools to help us create our recipe application. Install the following npm packages and we'll take a look at what each one does
+We're going to use the Spoonacular Web API to search for recipes by ingredients. The API is free but you will need to [sign up for a key](https://spoonacular.com/food-api/console#Dashboard) before you can use it. 
+
+Once you have your API key, the URL we'll be using is the API's [Random Recipes](https://spoonacular.com/food-api/docs#Get-Random-Recipes) endpoint. Note that the URL query string takes a `tags` parameter with a comma separated list of ingredients. We'll hard code in the URL that we want 8 results back and be sure to include your API key. Here's an example you can run in Postman (be sure to add in your own key)
+
+```
+https://api.spoonacular.com/recipes/random?tags=apples,sugar&number=8&apiKey=YOUR_API_KEY
+```
+
+Take a moment and play around with making requests and inspecting the response object that gets returned.
+
+We're also going to use some npm packages to help us create our recipe application. Install the following packages and we'll take a look at what each one does
 
 ```bash
 npm install primevue primeflex primeicons
@@ -63,7 +73,7 @@ npm install primevue primeflex primeicons
 
 ### PrimeVue
 
-[PrimeVue](https://primevue.org/) is a component library that offers us a rich set of Vue components out of the box that are well documented and easy to use. Check out the documentation to see all the components it has to offer. In our recipe app we're going to leverage the Chips, Fieldset, Image, and Tag components.
+[PrimeVue](https://primevue.org/) is a component library that offers us a rich set of Vue components out of the box that are well documented and easy to use. Check out the documentation to see all the components it has to offer. In our recipe app we're going to leverage the Chips, Fieldset, Button, Image, and Tag components.
 
 To use the library we just have to make a couple small updates to our `main.js` file.
 
@@ -85,7 +95,7 @@ createApp(App).use(PrimeVue).mount('#app')
 
 ### PrimeFlex
 
-[PrimeFlex](https://www.primefaces.org/primeflex/) is a CSS utility library. Utility libraries like this have grown in popularity over the last couple years. They are a collection of css classes that do single specific things like add margin, background color, positioning, etc. Any time you would otherwise find yourself writing a CSS property for an element, you can instead just add these classes as needed. There are a number of these utility libraries to choose from but we've chosen PrimeFlex because, as the name suggests, it's managed by the PrimeVue team and the two libraries compliment each other nicely. By using PrimeVue and PrimeFlex together we're only going to write a single line of CSS while building our recipe app. Add this single rule to your `main.css` file
+[PrimeFlex](https://www.primefaces.org/primeflex/) is a CSS utility library. Utility libraries like this have grown in popularity over the last couple years. They are a collection of css classes that do single specific things like add margin, background color, positioning, etc. Any time you would otherwise find yourself writing a CSS property for an element, you can instead just add these classes as needed. There are a number of these utility libraries to choose from but we've chosen PrimeFlex because, as the name suggests, it's managed by the PrimeVue team and the two libraries compliment each other nicely. By using PrimeVue and PrimeFlex together we're only going to write **two** CSS rules in total while building our recipe app. Here is the first one. Add this single rule to your `main.css` file
 
 ```css
 body {
@@ -112,4 +122,138 @@ import 'primeicons/primeicons.css'
 
 Let's take a look at the demo application again and start to plan out what components we'll want to create. We can change our minds later but I find it helpful to stub out the larger components I think I'll need.
 
-The collapsable box on the left we'll call the `RecipeSearchForm` component and the box on the right we'll call `FavoriteRecipes`. The list of search results on the left we'll call `RecipeSearchResults` and the individual list items we'll call `RecipeListItem`. In your `components` directory, add a .vue file for each of those components and stub out empty script and template sections in each. (You can stub out a style section if you like too, although we won't be needing it in this lesson since we're not writing any CSS)
+The collapsable box on the left we'll call the `RecipeSearchForm` component and the box on the right we'll call `FavoriteRecipes`. The list of search results on the left we'll call `RecipeSearchResults` and the individual list items we'll call `RecipeListItem`. In your `components` directory, add a .vue file for each of those components and stub out empty script and template sections in each.
+
+In `App.vue` import the RecipeSearchForm and the FavoriteRecipes components and add them to the template
+
+> App.vue
+
+```vue
+<script setup>
+import FavoriteRecipes from './components/FavoriteRecipes.vue'
+import RecipeSearchForm from './components/RecipeSearchForm.vue'
+</script>
+
+<template>
+  <div>
+    <h1 class="text-center text-primary">Favorite Recipes</h1>
+    <div class="app-container mx-auto">
+      <main class="grid">
+        <div class="col-12 md:col-6">
+          <RecipeSearchForm />
+        </div>
+        <div class="col-12 md:col-6">
+          <FavoriteRecipes />
+        </div>
+      </main>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.app-container {
+  max-width: 100rem;
+}
+</style>
+```
+
+Take a look at the PrimeFlex classes that we're using here to align and color the top header, and to put the top main components in a responsive grid. If you adjust your browser window you'll notice that they go from being in a row to vertically stacked on small screens
+
+## Creating the SearchForm
+
+Let's leverage the [Fieldset](https://primevue.org/fieldset/) component from PrimeVue. We can see from the documentation that it accepts a string prop named `legend` that will at the top label, and a prop named `toggleable` which will make it so we can expand and collapse the panel. 
+
+```vue
+<script setup>
+import Fieldset from 'primevue/fieldset'
+</script>
+
+<template>
+  <Fieldset legend="Search Recipes" :toggleable="true">
+    <div>Search form goes here</div>
+  </Fieldset>
+</template>
+```
+
+If you open your browser you should now have an expansion panel that you can toggle up and down.
+
+Next we're going to create a form and use the [Chips](https://primevue.org/chips/) component from PrimeVue. We'll create a `ref` to hold the array of strings for the ingredients and bind it to the Chips using `v-model`
+
+> RecipeSearchForm.vue
+
+```vue
+<script setup>
+import Button from 'primevue/button'
+import Chips from 'primevue/chips'
+import Fieldset from 'primevue/fieldset'
+import { ref } from 'vue'
+
+const ingredients = ref([])
+</script>
+
+<template>
+  <Fieldset legend="Search Recipes" :toggleable="true">
+    <form class="mt-4">
+      <span class="p-float-label">
+        <Chips id="chips" v-model="ingredients" class="block" />
+        <label for="chips">Ingredients</label>
+      </span>
+      <div class="mt-4">
+        <Button :disabled="!ingredients.length" type="submit">Search Recipes</Button>
+      </div>
+    </form>
+  </Fieldset>
+</template>
+```
+
+We should be successfully binding our `ingredients` ref to our Chips input element and disabling the Search button until at least one ingredient has been added. Now we need to figure out how to handle the submit event. 
+
+If we were to follow the same sort of pattern we used in the last lesson, we might do something like this:
+
+1. Declare a new ref variable called results. This would eventually hold the recipes we get back from spoonacular
+2. Handle the `@submit` event from the form by making a request to the spoonacular API and setting `results.value` equal to the response
+3. Pass the `results` down to the `RecipeSearchResults` components via props
+
+But let's try something different. 
+
+We're going to create something that front end developers commonly refer to as a **store**. The general idea behind a store is that we take state _out of the component tree_ and put it in a normal javascript file. This sounds like a small difference but the effect of this is that any component that needs access to this state--regardless of its position in the component tree--simply needs to `import` it. This frequently eliminates the need to pass props or emit events.
+
+Let's create a new file that will act as our recipe store and we'll define our state inside there. Make a new folder under the `src` directory called `stores` and create a file called `useRecipeStore.js`. 
+
+> **NOTE**: It's common practice to prefix these filenames with the word `use`
+
+> useRecipeStore.js
+
+```js
+import { ref } from 'vue'
+
+const apiKey = 'YOUR_API_KEY'
+const spoonacularBaseUrl = `https://api.spoonacular.com/recipes/random?apiKey=${apiKey}`
+
+const keywords = ref([])
+const searchResults = ref([])
+const isFetching = ref(false)
+
+const search = async (ingredients) => {
+  keywords.value = [...ingredients]
+  isFetching.value = true
+
+  const url = `${spoonacularBaseUrl}&number=8&tags=${ingredients.join(',')}`
+  const res = await fetch(url)
+  const data = await res.json()
+
+  searchResults.value = data.recipes
+  isFetching.value = false
+}
+
+export const useRecipeStore = () => {
+  return {
+    keywords,
+    searchResults,
+    isFetching,
+    search
+  }
+}
+```
+
+Ok there's a lot to unpack here. First off, we're declaring 3 state variables--the `keywords` the user typed in, the `searchResults` that came back from the API, and an `isFetching` boolean that would be true during the brief moment we're waiting for an API response. Next we've defined a `search` function that accepts an array of ingredients as a parameter and makes the request to the spoonacular API. It also sets the `isFetching` state to `true` and then back to `false` after the response comes back. Lastly, we declare the only function that we're actually exporting from this file--`useRecipeStore`. If someone were to call this function, they'd get back an object that contains those 3 state variables along with the `search` function. 
