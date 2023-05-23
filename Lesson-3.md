@@ -257,3 +257,74 @@ export const useRecipeStore = () => {
 ```
 
 Ok there's a lot to unpack here. First off, we're declaring 3 state variables--the `keywords` the user typed in, the `searchResults` that came back from the API, and an `isFetching` boolean that would be true during the brief moment we're waiting for an API response. Next we've defined a `search` function that accepts an array of ingredients as a parameter and makes the request to the spoonacular API. It also sets the `isFetching` state to `true` and then back to `false` after the response comes back. Lastly, we declare the only function that we're actually exporting from this file--`useRecipeStore`. If someone were to call this function, they'd get back an object that contains those 3 state variables along with the `search` function. 
+
+> **NOTE** if you're using git, don't make a commit just yet. We want to avoid adding our API key to source control and we'll see later in the lesson how we can hide it.
+
+Now go back to the `RecipeSearchForm` component so we can import and use the `useRecipeStore` function.
+
+> RecipeSearchForm.vue
+
+```vue
+<script setup>
+import Button from 'primevue/button'
+import Chips from 'primevue/chips'
+import Fieldset from 'primevue/fieldset'
+import { ref } from 'vue'
+import { useRecipeStore } from '../stores/useRecipeStore'
+
+const { search } = useRecipeStore()
+
+const ingredients = ref([])
+
+const handleSubmit = () => {
+  search(ingredients.value)
+}
+</script>
+```
+
+Now bind the new `handleSubmit` function to the form element's submit event
+
+> RecipeSearchForm.vue
+
+```vue
+<form @submit.prevent="handleSubmit" class="mt-4">
+```
+
+When the form is submitted now, the component will call the `search` function that it imported from the store. The results that get returned from the API will then live in the store's state and not in the component's.
+
+In the `RecipeSearchForm` template, add the `RecipeSearchResults` component below the form. (Don't forget to also import the component)
+
+> RecipeSearchForm.vue
+
+```vue
+<div class="mt-6">
+  <RecipeSearchResults />
+</div>
+```
+
+## Accessing the store's state
+
+While we might otherwise set up the `RecipeSearchResults` component to accept a `recipes` prop that needs to be passed in, we can now just import that state from the store. Update `RecipeSearchResults` component to the following
+
+```vue
+<script setup>
+import { useRecipeStore } from '../stores/useRecipeStore'
+
+const { searchResults, isFetching, keywords } = useRecipeStore()
+</script>
+
+<template>
+  <div>
+    isFetching:
+    <pre>{{ isFetching }}</pre>
+    keywords:
+    <pre>{{ keywords }}</pre>
+    Results:
+    <pre>{{ searchResults }}</pre>
+  </div>
+</template>
+
+<style scoped></style>
+```
+
+Try submitting the form to see the raw values dumped onto the screen.
