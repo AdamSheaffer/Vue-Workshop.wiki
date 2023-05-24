@@ -10,8 +10,7 @@ In this lesson we're going to build an app that lets users search for recipes by
 > **Learning Objectives**: By the end of this chapter you should know how to
 >
 > - Define what a store is
-> - Define what a composable is and list it's benefits
-> - Leverage the Composition API to create state that's shared among multiple components
+> - Discuss the differences between using a store and using props/emits to manage state
 > - Recognize the pros and cons of putting application state in a store
 
 You'll notice that the application we're building in this lesson is pretty similar to our phonebook application we created in the previous lesson. The intention of this lesson is to take the same sort of project, and explore alternative ways we can manage state in an application. 
@@ -454,3 +453,149 @@ export const removeFavorite = (id) => {
   favorites.value = favorites.value.filter((r) => r.recipeId !== id)
 }
 ```
+
+## Adding favorites using the store
+
+Update the template in the `RecipeListItem` component to put a star icon to the right side of the recipe's title.
+
+```vue
+<template>
+  <div class="flex py-2">
+    <Image :src="props.imageUrl" width="180" preview />
+    <div class="flex-grow-1 pl-3">
+      <div>
+        <div class="flex">
+          <h3 class="text-primary mt-0 mb-1">{{ props.title }}</h3>
+          <i class="pi pi-star ml-auto text-yellow-400 text-xl"></i>
+        </div>
+        <Tag
+          v-for="category in categories"
+          :key="category"
+          :value="category"
+          rounded
+          class="mr-1 mb-1 surface-300 py-0"
+        />
+        <p class="text-secondary-600 text-xs my-1">
+          <i class="pi pi-clock mr-1"></i>
+          {{ props.minutes }} minutes
+        </p>
+        <p class="text-secondary-600 text-xs my-1">
+          <i class="pi pi-users mr-1"></i>
+          Serves {{ props.servings }}
+        </p>
+        <a :href="props.url" class="text-sm" target="_blank">View recipe</a>
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+We're going to need to add a click handler to that new icon. We the user clicks it, the recipe should be added to the array of favorite recipes, and the star should visibly change from being just an outline to being filled in to indicate it is already flagged as a favorite. Clicking the star again should toggle its favorite status back off. 
+
+We're going to use a few Vue features to do this. This will be the order: 
+
+- First we're going to import everything from the favorites store (the `favorites` array, the `addToFavorites` function, and the `removeFavorite` function)
+- We're going to add a computed value inside the component called `isFavorite` that will check if the recipe is already in the list of facorites
+- We're going to add a class binding to the icon so that if the recipe is favorited, the icon we'll use is `pi-star-filled`. Otherwise it will be `pi-star` (which is just the star outline)
+- Finally we'll add a click handler to the star icon and call a function that toggles whether or not it's a favorite
+
+
+Start by importing everything from the `favoriteStore`
+
+> RecipeListItem.vue
+
+```js
+import { favorites, addToFavorites, removeFavorite } from '../stores/favoritesStore'
+```
+
+Now add the `computed` value inside the script section. (Don't forget to import the `computed` function from vue). This is going to check if any of the recipes in the `favorites` have an ID that matches the one we have from props.
+
+```js
+const isFavorite = computed(() => {
+  return favorites.value.some((favorite) => favorite.recipeId === props.recipeId)
+})
+```
+
+Now, using class binding, conditionally set which class goes on the star icon. If `isFavorite` is true, the `<i>` tag should have a class of `pi-star-fill` otherwise it should just be `pi-star` 
+
+```vue
+<i 
+  :class="{ 'pi-star': !isFavorite, 'pi-star-fill': isFavorite }" 
+  class="pi ml-auto text-yellow-400 text-xl"
+>
+```
+
+Now create a `toggleFavorite` function that either calls `removeFavorite` or `addToFavorites` depending on if the recipe is already a favorite
+
+```js
+const toggleFavorite = () => {
+  if (isFavorite.value) {
+    removeFavorite(props.recipeId)
+  } else {
+    const recipe = {
+      recipeId: props.recipeId,
+      imageUrl: props.imageUrl,
+      title: props.title,
+      categories: props.categories,
+      minutes: props.minutes,
+      servings: props.servings,
+      url: props.url
+    }
+    addToFavorites(recipe)
+  }
+}
+```
+
+Finally, add a click handler to the icon and call the `toggleFavorites` function
+
+```vue
+<i
+  @click="toggleFavorite"
+  :class="{ 'pi-star': !isFavorite, 'pi-star-fill': isFavorite }"
+  class="pi ml-auto text-yellow-400 text-xl"
+>
+```
+
+If everything is wired up correctly, you should now be able to toggle favorite recipes on and off by clicking the star icon. You can also inspect any of the `RecipeListItem` components in the Vue Devtools to see that the `favorites` array is updating as you toggle the recipes.
+
+## Showing a list of favorites
+
+This step is now actually incredibly simple. The only thing we need the `FavoriteRecipes` component to do is import `favorites` from the `favoritesStore` and render a `RecipleListItem` inside a `v-for` loop. 
+
+```vue
+<script setup>
+import Fieldset from 'primevue/fieldset'
+import { favorites } from '../stores/favoritesStore'
+import RecipeListItem from './RecipeListItem.vue'
+</script>
+
+<template>
+  <Fieldset legend="Favorite Recipes" toggleable>
+    <RecipeListItem
+      v-for="recipe in favorites"
+      :key="recipe.recipeId"
+      :recipe-id="recipe.recipeId"
+      :image-url="recipe.imageUrl"
+      :title="recipe.title"
+      :url="recipe.url"
+      :categories="recipe.categories"
+      :minutes="recipe.minutes"
+      :servings="recipe.servings"
+    />
+  </Fieldset>
+</template>
+```
+
+This is where we can really see the benefits of using the store to manage our state. Remember that the two components that care about the `favorites` state are `RecipeListItem` and `FavoriteRecipes`. If you open up Vue Devtools and take a look at the component tree, you can see how far apart these two components are. If we didn't use a store, and instead relied on `props` and `emits`, we likely would have needed to declare the `favorites` state inside the `App.vue` component, and clicking the favorite toggle icon from the search results would have needed to emit _multiple_ levels up just so it could be passed back down as props to the `FavoriteRecipes` component. This just saved us a ton of time!
+
+The process of passing the same props down multiple levels of components (or emitting the same events up multiple levels) is commonly referred to as **prop drilling**. It's a painful process, and we can start to see how these stores can give us an alternative.
+
+## So should we just always use stores?
+
+Stores seem pretty great, right? So should we always use them to manage our state? 
+
+No. Actually most of the time you should probably just be relying on managing state using props and emits. Think of stores as representing **global** state, or put another way, state that would follow a user around throughout the whole application. It's hard to tell the difference on our application today since it's so small and only has one screen, but on larger applications here are some examples of global state
+
+- user state (is the user logged in and what permissions/roles do they have)
+- theme preferences (if your application has light and dark modes, what did the user set as their preference)
+- shopping cart (if your application sells products, the user should be able to navigate to many different product pages and add to their cart)
