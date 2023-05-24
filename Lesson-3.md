@@ -218,23 +218,21 @@ But let's try something different.
 
 We're going to create something that front end developers commonly refer to as a **store**. The general idea behind a store is that we take state _out of the component tree_ and put it in a normal javascript file. This sounds like a small difference but the effect of this is that any component that needs access to this state--regardless of its position in the component tree--simply needs to `import` it. This frequently eliminates the need to pass props or emit events.
 
-Let's create a new file that will act as our recipe store and we'll define our state inside there. Make a new folder under the `src` directory called `stores` and create a file called `useRecipeStore.js`. 
+Let's create a new file that will act as our recipe store and we'll define our state inside there. Make a new folder under the `src` directory called `stores` and create a file called `recipeStore.js`. 
 
-> **NOTE**: It's common practice to prefix these filenames with the word `use`
-
-> useRecipeStore.js
+> recipeStore.js
 
 ```js
 import { ref } from 'vue'
 
-const apiKey = 'YOUR_API_KEY'
+const apiKey = '579e462937de40cfab3e21b90a4106f4'
 const spoonacularBaseUrl = `https://api.spoonacular.com/recipes/random?apiKey=${apiKey}`
 
-const keywords = ref([])
-const searchResults = ref([])
-const isFetching = ref(false)
+export const keywords = ref([])
+export const searchResults = ref([])
+export const isFetching = ref(false)
 
-const search = async (ingredients) => {
+export const search = async (ingredients) => {
   keywords.value = [...ingredients]
   isFetching.value = true
 
@@ -245,22 +243,13 @@ const search = async (ingredients) => {
   searchResults.value = data.recipes
   isFetching.value = false
 }
-
-export const useRecipeStore = () => {
-  return {
-    keywords,
-    searchResults,
-    isFetching,
-    search
-  }
-}
 ```
 
-Ok there's a lot to unpack here. First off, we're declaring 3 state variables--the `keywords` the user typed in, the `searchResults` that came back from the API, and an `isFetching` boolean that would be true during the brief moment we're waiting for an API response. Next we've defined a `search` function that accepts an array of ingredients as a parameter and makes the request to the spoonacular API. It also sets the `isFetching` state to `true` and then back to `false` after the response comes back. Lastly, we declare the only function that we're actually exporting from this file--`useRecipeStore`. If someone were to call this function, they'd get back an object that contains those 3 state variables along with the `search` function. 
+Let's unpack all this. First off, we're declaring 3 state variables--the `keywords` the user typed in, the `searchResults` that came back from the API, and an `isFetching` boolean that would be true during the brief moment we're waiting for an API response. And next we've defined a `search` function that accepts an array of ingredients as a parameter and makes the request to the spoonacular API. It also sets the `isFetching` state to `true` and then back to `false` after the response comes back.
 
 > **NOTE** if you're using git, don't make a commit just yet. We want to avoid adding our API key to source control and we'll see later in the lesson how we can hide it.
 
-Now go back to the `RecipeSearchForm` component so we can import and use the `useRecipeStore` function.
+Now go back to the `RecipeSearchForm` component so we can import and use the `search` function from the store.
 
 > RecipeSearchForm.vue
 
@@ -270,9 +259,7 @@ import Button from 'primevue/button'
 import Chips from 'primevue/chips'
 import Fieldset from 'primevue/fieldset'
 import { ref } from 'vue'
-import { useRecipeStore } from '../stores/useRecipeStore'
-
-const { search } = useRecipeStore()
+import { search } from '../stores/recipeStore'
 
 const ingredients = ref([])
 
@@ -308,9 +295,7 @@ While we might otherwise set up the `RecipeSearchResults` component to accept a 
 
 ```vue
 <script setup>
-import { useRecipeStore } from '../stores/useRecipeStore'
-
-const { searchResults, isFetching, keywords } = useRecipeStore()
+import { searchResults, isFetching, keywords } from '../stores/recipeStore'
 </script>
 
 <template>
@@ -328,3 +313,144 @@ const { searchResults, isFetching, keywords } = useRecipeStore()
 ```
 
 Try submitting the form to see the raw values dumped onto the screen.
+
+## Adding a loading indicator
+
+Let's add a PrimeVue [ProgressSpinner](https://primevue.org/progressspinner/) to the results component to let the user know that the results are being loaded. We'll conditionally show the spinner if `isFetching` is true. If `isFetching` is false we can show a message showing something like "Found {n} recipes using {ingredients}". Inside `RecipeSearchResults` import the ProgressSpinner from  PrimeVue and add the following code to the template
+
+```js
+import ProgressSpinner from 'primevue/progressspinner'
+```
+
+```vue
+<template>
+  <div>
+    <div v-if="keywords.length">
+      <div v-if="isFetching">
+        <h5 class="text-center">Searching for recipes...</h5>
+        <div class="flex justify-content-center">
+          <ProgressSpinner />
+        </div>
+      </div>
+      <div v-else>
+        Found {{ searchResults.length }} recipe(s) using
+        <strong class="text-color-secondary">{{ keywords.join(', ') }}</strong>
+      </div>
+    </div>
+    <p v-else>Add ingredients to find recipes</p>
+  </div>
+</template>
+```
+
+After submitting the form now you should see the spinner while we're waiting for a response from the API, followed by a message saying the number of results that were returned.
+
+## Creating the RecipeListItem component
+
+We're now ready to implement the individual `RecipeListItem` component. This component doesn't need to know about the loading state or even the state of the whole list of recipes. It really only needs to know about a single recipe. For this reason, we're not going to have it import from the store. Instead we'll have it accept props for the things that it needs. If you look at the demo application you'll notice that it shows the following things for each recipe:
+
+- An image
+- The title
+- A list of categories
+- The time it takes to make
+- How many servings it makes
+- A link to see the full recipe
+
+We're going to make our `RecipeListItem` component accept a prop for each of these items. We're also going to make a prop for the recipe's ID so we can save it. Update the script section of `RecipeListItem` to the following
+
+```vue
+<script setup>
+const props = defineProps([
+  'recipeId',
+  'imageUrl',
+  'title',
+  'categories',
+  'minutes',
+  'servings',
+  'url'
+])
+</script>
+```
+
+Now back in the `RecipeSearchResults` component, we're going to iterate over the recipes in our `searchResults` array and render a `RecipeListItem` for each one while passing all the required props. (Don't forget to import the 
+
+> RecipeSearchResults.vue
+
+```vue
+<div v-for="recipe in searchResults" :key="recipe.id" class="mt-3">
+  <RecipeListItem
+    :recipe-id="recipe.id"
+    :image-url="recipe.image"
+    :title="recipe.title"
+    :categories="recipe.dishTypes"
+    :minutes="recipe.readyInMinutes"
+    :servings="recipe.servings"
+    :url="recipe.sourceUrl"
+  />
+</div>
+```
+
+> **NOTE**: Notice that the props we declare in our component use _camelCasing_ while in the templates we can reference them using _kebab-casing_. This becomes evident in props that are more than one word. The props `recipeId` and `imageUrl` that we defined previously can be using in the template like `recipe-id` and `image-url`. This is just a nice thing that Vue templates allows us to do since camelCase is standard in Javascript but kebab-case is typically used in HTML.
+
+Test this out in your browser by running a search. We haven't added much to our list item's template yet so there's not much to look at, but we can open up the Vue Devtools to see that all the props have been passed down correctly.
+
+Now let's render all the recipe information in a nice way. We'll use the [Image](https://primevue.org/image/) and [Tag](https://primevue.org/tag/) components to help us. Import those two components and add the following to the template
+
+> RecipeListItem.vue
+
+```js
+import Image from 'primevue/image'
+import Tag from 'primevue/tag'
+```
+
+```vue
+<template>
+  <div class="flex py-2">
+    <Image :src="props.imageUrl" width="180" preview />
+    <div class="flex-grow-1 pl-3">
+      <div>
+        <h3 class="text-primary mt-0 mb-1">{{ props.title }}</h3>
+        <Tag
+          v-for="category in categories"
+          :key="category"
+          :value="category"
+          rounded
+          class="mr-1 mb-1 surface-300 py-0"
+        />
+        <p class="text-secondary-600 text-xs my-1">
+          <i class="pi pi-clock mr-1"></i>
+          {{ props.minutes }} minutes
+        </p>
+        <p class="text-secondary-600 text-xs my-1">
+          <i class="pi pi-users mr-1"></i>
+          Serves {{ props.servings }}
+        </p>
+        <a :href="props.url" class="text-sm" target="_blank">View recipe</a>
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+We're again using a nice combination of prebuilt PrimeVue components and PrimeFlex css classes to help with spacing and coloring. This is also our first look at using PrimeIcons which are used just by adding css classes to `<i>` tags
+
+```html
+<i class="pi pi-clock mr-1"></i>
+```
+
+## Creating a favorites store
+
+Users should be able to flag recipes as one of their favorites. This array of recipes is another piece of state that we need to manage. Let's create another store to hold it in. Inside the `stores` directory, create file called `favoritesStore.js` and add the following code
+
+```js
+import { ref } from 'vue'
+
+export const favorites = ref([])
+
+export const addToFavorites = (recipe) => {
+  favorites.value = [...favorites.value, recipe]
+}
+
+export const removeFavorite = (id) => {
+  favorites.value = favorites.value.filter((r) => r.recipeId !== id)
+}
+```
