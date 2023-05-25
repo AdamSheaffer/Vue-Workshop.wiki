@@ -1,6 +1,5 @@
 ![Vue Logo](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/banner.jpg)
 
-[![](https://img.shields.io/badge/component-composables-green?logo=vue.js)](https://vuejs.org/guide/essentials/list.html)
 [![](https://img.shields.io/badge/component-state_management-green?logo=vue.js)](https://vuejs.org/guide/scaling-up/state-management.html)
 
 # State management
