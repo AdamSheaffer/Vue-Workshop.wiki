@@ -598,3 +598,21 @@ No. Actually most of the time you should probably just be relying on managing st
 - user state (is the user logged in and what permissions/roles do they have)
 - theme preferences (if your application has light and dark modes, what did the user set as their preference)
 - shopping cart (if your application sells products, the user should be able to navigate to many different product pages and add to their cart)
+
+## Protecting API Keys
+
+We don't want to include our spoonacular API key in our git repo. Vite gives us a convenient way to hide it. In the root of your project, create a file called `.env.local` (notice the leading `.`). This file by default will be ignored by git. Copy your API key that's currently in the `recipeStore.js` file and place it in the `.env.local` file like this. **NOTE**: don't add any quotes around your key.
+
+```
+VITE_APP_API_KEY=your_key_goes_here
+```
+
+We've just created a new environment variable called `VITE_APP_API_KEY`. We can now use this variable anywhere in our application like this
+
+```
+const apiKey = import.meta.env.VITE_APP_API_KEY
+```
+
+Take a moment and replace the line in your `recipeStore.js` file to use this variable instead of the actual key. 
+
+You're now free to check this code into Github.
