@@ -616,3 +616,40 @@ const apiKey = import.meta.env.VITE_APP_API_KEY
 Take a moment and replace the line in your `recipeStore.js` file to use this variable instead of the actual key. 
 
 You're now free to check this code into Github.
+
+## Final Touches
+
+We're still not at the point where we have a good persistence layer, but we can still add our saved recipes inside local storage so that it will survive a refresh.
+
+Inside `favoritesStore.js` We'll make a function called `saveFavorites` and we'll call it from inside the `addToFavorites` and `removeFavorite` functions 
+
+```js
+const saveRecipes = () => {
+  localStorage.setItem('recipes', JSON.stringify(favorites.value))
+}
+
+```js
+const saveFavorites = () => {
+  localStorage.setItem('recipes', JSON.stringify(favorites.value))
+}
+
+export const addToFavorites = (recipe) => {
+  favorites.value = [...favorites.value, recipe]
+  saveFavorites()
+}
+
+export const removeFavorite = (id) => {
+  favorites.value = favorites.value.filter((r) => r.recipeId !== id)
+  saveFavorites()
+}
+```
+
+If you go back to your browser and inspect local storage in your DevTools you'll notice that the array of favorites gets updated each time you toggle the favorite button. But if you refresh the page, the list still isn't pre-populating. To do this, all we need to do is read from local storage when we first initialize the `favorites` array.
+
+> favoritesStore.js
+
+```js
+const localStorageFavorites = JSON.parse(localStorage.getItem('recipes'))
+
+export const favorites = ref(localStorageFavorites || [])
+```
