@@ -282,6 +282,7 @@ We'll be using Firebase's Firestore database to store our blog posts. Go to the 
 - `subtitle` (string) - "With a subtitle"
 - `content` (string) - "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
 - `authorId` (string) -  "fake_id"
+- `authorName` (string) - "Dinn Djarin"
 - `authorAvatar` (string) - "https://robohash.org/undequamanimi.png?size=50x50&set=set1"
 - `imageUrl` (string) - "https://picsum.photos/600/400"
 - `readTime` (number) - 5
@@ -459,7 +460,7 @@ For the header image we're going to use a `<div>` with a background image instea
 ...
 ```
 
-#### Card Titles
+#### Card Title and Subtitle
 
 For the title and subtitle slots we're simply going to render out the post's `title` and `subtitle` property. (**NOTE:** The fact that these slots are named the same as the properties is just a coincidence)
 
@@ -514,3 +515,149 @@ Lastly, our card just needs a link the post's details page. To do this we're jus
 ```
 
 Once you add this link we really don't have any need anymore for that link in the nav that says "Some Random Post", so feel free to delete that from `App.vue`
+
+## Building the CreateView component
+
+Let's switch over to the `CreateView` and start working on the form. We can start by creating a `form` variable using the `ref` function and create an object to represent a new post. We'll also stub out an empty `onSubmit` function that we'll implement later. 
+
+We're not going to add authentication and file uploading until the next lesson, so we're going to hard code in some values for now when it comes to image URLs and author details. Add the following code to `CreateView.vue`
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const form = ref({
+  title: '',
+  subtitle: '',
+  content: '',
+  imageUrl: 'https://picsum.photos/600/400', // TODO
+  tags: [],
+  publishDate: null,
+  readTime: 0,
+  authorId: 'some_author_id', // TODO
+  authorAvatar: 'https://robohash.org/undequamanimi.png?size=50x50&set=set1', // TODO
+  authorName: 'Luke Skywalker' // TODO
+})
+
+const onSubmit = () => {
+  // TODO
+}
+</script>
+```
+
+For the template, we're going to again use some PrimeVue form components. Import the `InputText`, `Chips`, `TextArea` and `Button` components from PrimeVue and add the following to the template
+
+```vue
+<template>
+  <div>
+    <form @submit.prevent="onSubmit">
+      <div class="flex flex-column mt-6">
+        <InputText v-model="form.title" placeholder="Title" class="mb-2" />
+        <InputText v-model="form.subtitle" placeholder="Subtitle" class="mb-2" />
+        <Chips v-model="form.tags" placeholder="Tags" class="mb-2" />
+        <Textarea v-model="form.content" auto-resize rows="30" class="mb-2" />
+      </div>
+
+      <Button type="submit">Publish</Button>
+    </form>
+  </div>
+</template>
+```
+
+To implement the `onSubmit` function we'll have to do a few things. 
+
+- We'll set `form.value.publishDate` to the current date. Firebase has a `Timestamp.now` function that we can import.
+- We'll calculate the read time. According to a recent Google search, the average adult reads between 200 and 300 words per minute. So we're just going to divide the total words in the post by 250 and set that to the `form.value.readTime`
+- Save the object to Firestore
+- Redirect the user to the post's details page once the save is complete. Changing routes from our javascript code (as opposed to links in our template) is called **programmatic navigation**. To do this, we'll just need to import a function from vue-router.
+
+```vue
+<script setup>
+import { Timestamp, addDoc } from 'firebase/firestore'
+import Button from 'primevue/button'
+import Chips from 'primevue/chips'
+import InputText from 'primevue/inputtext'
+import Textarea from 'primevue/textarea'
+import { ref } from 'vue'
+import { postsCollection } from '../firebase'
+import { useRouter } from 'vue-router'
+
+const form = ref({
+  title: '',
+  subtitle: '',
+  content: '',
+  imageUrl: 'https://picsum.photos/600/400', // TODO
+  tags: [],
+  publishDate: null,
+  readTime: 0,
+  authorId: 'some_author_id', // TODO
+  authorAvatar: 'https://robohash.org/undequamanimi.png?size=50x50&set=set1', // TODO
+  authorName: 'Luke Skywalker' // TODO
+})
+
+const router = useRouter()
+
+const onSubmit = async () => {
+  form.value.publishDate = Timestamp.now()
+
+  const totalWords = form.value.content.split(' ').length
+  const readTime = Math.floor(totalWords / 250)
+  form.value.readTime = readTime
+
+  const response = await addDoc(postsCollection, form.value)
+
+  router.push(`/post/${response.id}`)
+}
+</script>
+```
+
+Notice the programmatic navigation on the last line of the `onSubmit` function. We got a reference to the router object above using the `useRouter` function, and that object has a method on it called `push` which use to navigate the user to the new post page.
+
+## Creating the PostView
+
+For our `PostView` component, we'll want to create a `post` variable and then use that ID in the URL route parameter to fetch the appropriate post. We'll also want to make that request inside the `onMounted` hook. Update the script section to the following
+
+> PostView.vue
+
+```vue
+<script setup>
+import { doc, getDoc } from 'firebase/firestore'
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { postsCollection } from '../firebase'
+
+const post = ref(null)
+const route = useRoute()
+
+onMounted(async () => {
+  const postRef = doc(postsCollection, route.params.id)
+  const snapshot = await getDoc(postRef)
+  post.value = snapshot.data()
+})
+</script>
+```
+
+Finally, we're going to add the post's data to the template. There's no new features that we'll need for this view, so if you're coding along, I encourage you to try creating the template on your own. 
+
+But if you do get stuck, here is one way you could do it
+
+```vue
+<template>
+  <div v-if="post">
+    <div
+      class="w-full h-24rem bg-primary bg-cover bg-center bg-no-repeat"
+      :style="{ backgroundImage: `url(${post.imageUrl})` }"
+    ></div>
+    <h1 class="mb-1">{{ post.title }}</h1>
+    <p class="mt-1 text-gray-500 text-sm">{{ post.subtitle }}</p>
+    <div class="flex align-items-center text-xs">
+      <Avatar :image="post.authorAvatar" shape="circle" class="bg-gray-300 mb-2" />
+      <span class="ml-2"><strong>Written by</strong> {{ post.authorName }}</span>
+    </div>
+    <p class="line-height-4">{{ post.content }}</p>
+  </div>
+</template>
+```
+
+
+
