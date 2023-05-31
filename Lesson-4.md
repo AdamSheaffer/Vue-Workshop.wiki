@@ -1,7 +1,7 @@
 ![Vue Logo](https://github.com/AdamSheaffer/Vue-Workshop/blob/master/images/banner.jpg)
 
 [![](https://img.shields.io/badge/router-route_definitions-orange?logo=vue.js)](https://router.vuejs.org/guide/#javascript)
-[![](https://img.shields.io/badge/dynamic-routes_definitions-orange?logo=vue.js)](https://router.vuejs.org/guide/essentials/dynamic-matching.html)
+[![](https://img.shields.io/badge/router-dynamic_routes-orange?logo=vue.js)](https://router.vuejs.org/guide/essentials/dynamic-matching.html)
 [![](https://img.shields.io/badge/router-lifecycle_methods-green?logo=vue.js)](https://vuejs.org/guide/essentials/lifecycle.html#lifecycle-diagram)
 
 # Creating multiple views with Vue Router
