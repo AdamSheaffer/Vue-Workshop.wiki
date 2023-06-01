@@ -251,3 +251,19 @@ const searchTerm = ref(route.query?.q || '')
 What we're doing here is initializing these values to whatever is in the URL query string. If there isn't anything in the query string, just initialize it to an empty string.
 
 Your search term and filtered results should now be able to survive a page reload as well as navigation using the browser back button.
+
+## File uploading
+
+We want users to be able to select their own images for their posts, so we're going to add an upload feature using Firebase Storage. The first thing we'll have to do is enable the Storage module inside the Firebase website. On the left sidebar of the site, navigate to Storage and click the button to enable it. Back in our code let's add a reference to the storage module inside `firebase.js`
+
+> firebase.js
+
+```js
+...// 
+import { getStorage } from 'firebase/storage'
+
+// ...
+
+export const storage = getStorage(app)
+```
+
