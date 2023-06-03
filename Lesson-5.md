@@ -365,5 +365,28 @@ const onSubmit = async () => {
 You're Create form should now be fully handling image uploads. Try it out!
 
 
+## Final bug fix
 
+Our app still has one small bug and maybe you've noticed it before now. If an authenticated user is on the Create view and the page reloads, they are actually redirected to the 404 page as if they weren't actually logged in. 
+
+The reason for this is that when Firebase checks for the current user, that process is asynchronous. So in the brief moment when Firebase hasn't retrieved the logged in user yet, our navigation guard kicks in and sees that the `user` object is still empty and assumes we should redirect to the 404 page. I run into this "gotcha" on all my Firebase projects, and this has been my go-to solution. Update `main.js` so that the initialization of the Vue app doesn't occur until after Firebase has been able check the initial auth state of the user.
+
+```js
+let initialAuthStateChecked = false
+onAuthStateChanged(auth, (firebaseUser) => {
+  const app = createApp(App)
+  app.use(router)
+  app.use(PrimeVue)
+
+  user.value = firebaseUser
+  if (!initialAuthStateChecked) {
+    initialAuthStateChecked = true
+    app.mount('#app')
+  }
+})
+```
+
+This code just moves functions that we're previously called outside of the `onAuthStateChanged` function to the inside of it, and makes sure they are only called once.
+
+Try refreshing the page while on the Create view again to confirm that you are no longer redirected to the 404 page
 
