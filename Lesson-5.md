@@ -267,3 +267,103 @@ import { getStorage } from 'firebase/storage'
 export const storage = getStorage(app)
 ```
 
+Now we're set up to be able to use Firebase storage from our Create form. Here will be the steps we'll take:
+
+1. Add a [FileUpload](https://primevue.org/fileupload/) component from PrimeVue to our form
+2. Create a `ref` variable for the raw file
+3. When the user submits the form, create a unique name for the file and save it to Firebase storage
+4. Get the new URL of the file
+5. Set `formData.imageUrl` to the image's URL and save the form as normal
+
+Maybe this sounds like a lot of work, but this should actually be pretty easy. Start by importing all the things we'll need into `CreateView.vue`
+
+```js
+import { postsCollection, storage } from '../firebase'
+import FileUpload from 'primevue/fileupload'
+import { ref as getStorageRef, uploadBytes, getDownloadURL } from 'firebase/storage'
+```
+
+**NOTE:** We're going to use a function from the `firebase/storage` package that's named `ref`, but we're already using another function named `ref` from Vue. To avoid this naming collision, we're using the `as` keyword in the import statement from `firebase/storage` and we'll just refer to this function as `getStorageRef`
+
+#### Adding the PrimeVue FileUpload component
+
+If you haven't already, take a moment and look at the docs for the PrimeVue FileUpload component. It's a very flexible component so we'll have to supply it the correct props to have it behave in the way we want. Add the component with these options right below the `<Chips>` component in the template
+
+```vue
+<FileUpload
+  custom-upload
+  accept="image/*"
+  :max-file-size="1_000_000"
+  choose-label="Choose Image"
+  mode="basic"
+  class="mb-2"
+  @select="onFileSelect"
+/>
+```
+
+#### Creating and updating a new state variable
+
+As you can see from the FileUpload documentation the `@select` event is what gets raised when a user picks a file. We're binding a `onFileSelect` function to that event, but we haven't created that yet. Let's do that now and let's start just by logging to the console so we can see what we're working with. Add this function to the script
+
+```js
+const onFileSelect = (event) => {
+  console.log(event)
+}
+```
+
+Try adding a file on the Create screen now and inspect the object in your console. Notice that the object that's logged has a property on it called `files` which is an array with a single File in it. This is the object we're after. Knowing this, we can now update our function so that it saves this file to a new `ref` variable we'll create. Make the following updates
+
+```js
+const image = ref(null)
+
+const onFileSelect = (event) => {
+  image.value = event.files[0]
+}
+```
+
+#### Saving the file to Firebase Storage and getting the URL
+
+We'll need to come up with a name for each file. The `image` object will already have a `name` property on it, but we need to guarantee that all the files we save will have unique names so they don't ever overwrite each other. Personally when I need a quick and dirty way to generate a unique ID, I like to go with using `Date.now()`. If you're not familiar with this function, it returns the number of milliseconds that have currently elapsed since Jan 1 1970. So unless 2 users are uploading images in the same millisecond, this is a decent enough solution for now. Add this to the beginning of the `onSubmit` function
+
+```js
+const onSubmit = async () => {
+  if (image.value) {
+    const originalFilename = image.value.name
+    const fileExtension = originalFilename.split('.').pop()
+    const newFileName = `${Date.now()}.${fileExtension}`
+
+    // TODO: Upload file
+  }
+
+  // ...
+}
+```
+
+Inside the `if` block here we're taking the original filename so that we can pull out the original file extension (png, jpg, etc.), then combining `Date.now()` with the file extension. The result is a filename that looks something like `1685315944771.jpg`
+
+The final steps are just to actually upload the file to Firebase and save the URL of it's new location to `form.imageUrl`. Update that previous `if` block to include the following
+
+```js
+const onSubmit = async () => {
+  if (image.value) {
+    const originalFilename = image.value.name
+    const fileExtension = originalFilename.split('.').pop()
+    const newFileName = `${Date.now()}.${fileExtension}`
+
+    // This is a reference to where in Firebase this particular file will be stored
+    const imageRef = getStorageRef(storage, newFileName)
+    await uploadBytes(imageRef, image.value)
+    const newImageUrl = await getDownloadURL(imageRef)
+
+    form.value.imageUrl = newImageUrl
+  }
+
+  // ...
+}
+```
+
+You're Create form should now be fully handling image uploads. Try it out!
+
+
+
+
