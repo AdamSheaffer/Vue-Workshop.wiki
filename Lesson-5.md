@@ -148,8 +148,7 @@ Now that we're preventing users from navigating to the Create view before their 
 
 We can now go back to the Create view and add in the author information that we get from the user
 
-```vue
-
+```js
 // ...
 import { user, username } from '../stores/authStore'
 
@@ -219,7 +218,7 @@ To set the query string, we'll once again import the router object via the `useR
 
 > HomeView.vue
 
-```vue
+```js
 // ...
 import { useRouter } from 'vue-router'
 
