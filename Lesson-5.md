@@ -149,6 +149,7 @@ Now that we're preventing users from navigating to the Create view before their 
 We can now go back to the Create view and add in the author information that we get from the user
 
 ```vue
+
 // ...
 import { user, username } from '../stores/authStore'
 
