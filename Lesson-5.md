@@ -174,7 +174,7 @@ Creating a new post now should credit the current user as the author
 
 We're going to add a quick and easy search bar on our Home page that will just do some simple client-side filtering. Inside the `HomeView` component add the following code to the script section (**NOTE:** you'll need to import the `computed` function)
 
-```vue
+```js
 const inputValue = ref('')
 const searchTerm = ref('')
 
